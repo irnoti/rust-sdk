@@ -54,8 +54,8 @@ impl<'a> Sms<'a> {
     /// - `groupIds` (string[]): شناسه گروه‌های دفترچه تلفن؛ مخاطبین لغو عضویت‌شده حذف می‌شوند. حداقل یکی از `to` یا `groupIds` الزامی است.
     /// - `text` (string, required): متن پیام (حداکثر ۱۰۰۰ نویسه). فارسی: ۷۰ نویسه در پیام تک‌بخشی و ۶۷ نویسه در هر بخش پیام چندبخشی.
     /// - `scheduledAt` (string (ISO 8601)): زمان ارسال در آینده (حداقل ۱ دقیقه و حداکثر ۶۰ روز بعد). هزینه همان لحظه رزرو می‌شود و پیام در زمان مقرر ارسال می‌گردد؛ تا پیش از آن با `POST /sms/batches/{batchId}/cancel` قابل لغو است. فهرست: `GET /sms/scheduled`.
-    /// - `gradual` ({ chunkSize, intervalMinutes }): ارسال تدریجی: در هر `intervalMinutes` دقیقه (۱ تا ۱۴۴۰)، `chunkSize` پیام (۱ تا ۱۰٬۰۰۰) آزاد می‌شود. هزینهٔ کل از ابتدا رزرو می‌شود؛ توقف/ادامه/لغو: `POST /sms/batches/{batchId}/pause|resume|cancel` (لغو، فقط باقی‌مانده را بازمی‌گرداند). با `scheduledAt` قابل ترکیب است.
-    /// - `sosFallback` (boolean): اگر پیام نهایتاً نرسید (پرووایدر رد کرد یا گزارش «تحویل نشد» آمد)، یک بار با ارسال تضمین‌شده (SOS) از خطوط SOS و با تعرفهٔ SOS دوباره فرستاده شود. پیش‌فرض false.
+    /// - `gradual` ({ chunkSize, intervalMinutes }): ارسال تدریجی: در هر `intervalMinutes` دقیقه (۱ تا ۱۴۴۰)، `chunkSize` پیام (۱ تا ۱۰٬۰۰۰) آزاد می‌شود. هزینه کل از ابتدا رزرو می‌شود؛ توقف/ادامه/لغو: `POST /sms/batches/{batchId}/pause|resume|cancel` (لغو، فقط باقی‌مانده را بازمی‌گرداند). با `scheduledAt` قابل ترکیب است.
+    /// - `sosFallback` (boolean): اگر پیام نهایتاً نرسید (پرووایدر رد کرد یا گزارش «تحویل نشد» آمد)، یک بار با ارسال تضمین‌شده (SOS) از خطوط SOS و با تعرفه SOS دوباره فرستاده شود. پیش‌فرض false.
     /// - `idempotencyKey` (string): کلید یکتا (حداکثر ۱۰۰ نویسه). ارسال دوباره با همان کلید، پیام تکراری نمی‌سازد و نتیجه قبلی را برمی‌گرداند.
     pub async fn send(&self, params: Value) -> Result<Value> {
         self.t
@@ -216,11 +216,11 @@ impl<'a> Sms<'a> {
             .into_value()
     }
 
-    /// لغو دستهٔ زمان‌بندی‌شده
+    /// لغو دسته زمان‌بندی‌شده
     ///
     /// `POST /sms/batches/{id}/cancel` · scope `sms.send`
     ///
-    /// پیام‌های ارسال‌نشدهٔ یک دسته را لغو و هزینهٔ آن‌ها را برمی‌گرداند.
+    /// پیام‌های ارسال‌نشده یک دسته را لغو و هزینه آن‌ها را برمی‌گرداند.
     pub async fn cancel_batch(&self, id: &str) -> Result<Value> {
         self.t
             .call(
@@ -241,7 +241,7 @@ impl<'a> Sms<'a> {
     ///
     /// `POST /sms/batches/{id}/pause` · scope `sms.send`
     ///
-    /// آزادسازی نوبت‌های بعدی یک دستهٔ تدریجی را متوقف می‌کند.
+    /// آزادسازی نوبت‌های بعدی یک دسته تدریجی را متوقف می‌کند.
     pub async fn batch_pause(&self, id: &str) -> Result<Value> {
         self.t
             .call(
@@ -258,7 +258,7 @@ impl<'a> Sms<'a> {
             .into_value()
     }
 
-    /// ادامهٔ ارسال تدریجی
+    /// ادامه ارسال تدریجی
     ///
     /// `POST /sms/batches/{id}/resume` · scope `sms.send`
     ///
@@ -455,10 +455,10 @@ impl<'a> Phonebook<'a> {
     ///
     /// `params` is a JSON object (use `serde_json::json!`):
     /// - `q` (string): عبارت جست‌وجو.
-    /// - `page` (integer): شمارهٔ صفحه.
-    /// - `pageSize` (integer): اندازهٔ صفحه.
+    /// - `page` (integer): شماره صفحه.
+    /// - `pageSize` (integer): اندازه صفحه.
     /// - `take` (integer): تعداد (حالت مکان‌نما).
-    /// - `after` (string): شناسهٔ آخرین ردیف صفحهٔ قبل.
+    /// - `after` (string): شناسه آخرین ردیف صفحه قبل.
     pub async fn list_group_contacts(&self, id: &str, params: Value) -> Result<Value> {
         self.t
             .call(
@@ -513,7 +513,7 @@ impl<'a> Phonebook<'a> {
     /// مخاطبین موجود را به گروه هم اضافه می‌کند (عضویت در چند گروه ممکن است).
     ///
     /// `params` is a JSON object (use `serde_json::json!`):
-    /// - `contactIds` (string[], required): شناسهٔ مخاطبین.
+    /// - `contactIds` (string[], required): شناسه مخاطبین.
     pub async fn add_group_members(&self, id: &str, params: Value) -> Result<Value> {
         self.t
             .call(
@@ -558,7 +558,7 @@ impl<'a> Phonebook<'a> {
     /// چند مخاطب را یک‌جا از گروه بیرون می‌آورد.
     ///
     /// `params` is a JSON object (use `serde_json::json!`):
-    /// - `contactIds` (string[], required): شناسهٔ مخاطبین.
+    /// - `contactIds` (string[], required): شناسه مخاطبین.
     pub async fn remove_group_members(&self, id: &str, params: Value) -> Result<Value> {
         self.t
             .call(
@@ -575,19 +575,19 @@ impl<'a> Phonebook<'a> {
             .into_value()
     }
 
-    /// همهٔ مخاطبان
+    /// همه مخاطبان
     ///
     /// `GET /phonebook/contacts` · scope `phonebook.read`
     ///
-    /// همهٔ افراد دفترچه (پیامک، ایمیل، دستگاه‌های اپ، فرم‌ها).
+    /// همه افراد دفترچه (پیامک، ایمیل، دستگاه‌های اپ، فرم‌ها).
     ///
     /// `params` is a JSON object (use `serde_json::json!`):
     /// - `q` (string): عبارت جست‌وجو.
     /// - `groupless` (string): `1` یا `true` برای مخاطبان بدون گروه.
-    /// - `page` (integer): شمارهٔ صفحه.
-    /// - `pageSize` (integer): اندازهٔ صفحه.
+    /// - `page` (integer): شماره صفحه.
+    /// - `pageSize` (integer): اندازه صفحه.
     /// - `take` (integer): تعداد (حالت مکان‌نما).
-    /// - `after` (string): شناسهٔ آخرین ردیف.
+    /// - `after` (string): شناسه آخرین ردیف.
     pub async fn list_contacts(&self, params: Value) -> Result<Value> {
         self.t
             .call(
@@ -611,7 +611,7 @@ impl<'a> Phonebook<'a> {
     /// یک مخاطب با جزئیات کامل می‌سازد و می‌تواند هم‌زمان به گروه‌ها اضافه کند.
     ///
     /// `params` is a JSON object (use `serde_json::json!`):
-    /// - `mobile` (string): شمارهٔ موبایل.
+    /// - `mobile` (string): شماره موبایل.
     /// - `email` (string): ایمیل.
     /// - `name` (string): نام.
     /// - `lastName` (string): نام خانوادگی.
@@ -642,10 +642,10 @@ impl<'a> Phonebook<'a> {
     ///
     /// `POST /phonebook/contacts/delete` · scope `phonebook.write`
     ///
-    /// چند مخاطب را از همهٔ گروه‌ها، ایمیل و دستگاه‌ها حذف می‌کند.
+    /// چند مخاطب را از همه گروه‌ها، ایمیل و دستگاه‌ها حذف می‌کند.
     ///
     /// `params` is a JSON object (use `serde_json::json!`):
-    /// - `contactIds` (string[], required): شناسهٔ مخاطبین.
+    /// - `contactIds` (string[], required): شناسه مخاطبین.
     pub async fn delete_contacts(&self, params: Value) -> Result<Value> {
         self.t
             .call(
@@ -743,7 +743,7 @@ impl<'a> Broker<'a> {
             .into_value()
     }
 
-    /// مشاهدهٔ یک ربات
+    /// مشاهده یک ربات
     ///
     /// `GET /broker/bots/{id}` · scope `broker.read`
     ///
@@ -912,7 +912,7 @@ impl<'a> Broker<'a> {
     /// پیام‌های رسیده به ربات را بخوانید (getUpdates)، بدون نیاز به سرور وب‌هوک.
     ///
     /// `params` is a JSON object (use `serde_json::json!`):
-    /// - `offset` (number): شناسهٔ اولین آپدیت موردنظر.
+    /// - `offset` (number): شناسه اولین آپدیت موردنظر.
     /// - `limit` (number): ۱ تا ۱۰۰ (پیش‌فرض ۱۰۰).
     /// - `timeout` (number): ثانیه، حداکثر ۲۵.
     /// - `allowedUpdates` (string[]): نوع آپدیت‌های موردنظر.
@@ -1005,10 +1005,10 @@ impl<'a> Broker<'a> {
     ///
     /// `POST /broker/bots/{id}/move` · scope `broker.write`
     ///
-    /// ربات را به یک پروژهٔ سازمانی منتقل می‌کند.
+    /// ربات را به یک پروژه سازمانی منتقل می‌کند.
     ///
     /// `params` is a JSON object (use `serde_json::json!`):
-    /// - `projectId` (string, required): شناسهٔ پروژهٔ مقصد.
+    /// - `projectId` (string, required): شناسه پروژه مقصد.
     pub async fn move_(&self, id: &str, params: Value) -> Result<Value> {
         self.t
             .call(
@@ -1061,11 +1061,11 @@ impl<'a> Wallet<'a> {
     ///
     /// `GET /wallet/transactions` · scope `wallet.read`
     ///
-    /// تاریخچهٔ تراکنش‌های مالی (شارژ، کسر، بازگشت).
+    /// تاریخچه تراکنش‌های مالی (شارژ، کسر، بازگشت).
     ///
     /// `params` is a JSON object (use `serde_json::json!`):
-    /// - `page` (integer): شمارهٔ صفحه.
-    /// - `pageSize` (integer): اندازهٔ صفحه.
+    /// - `page` (integer): شماره صفحه.
+    /// - `pageSize` (integer): اندازه صفحه.
     pub async fn transactions(&self, params: Value) -> Result<Value> {
         self.t
             .call(
@@ -1100,7 +1100,7 @@ impl<'a> Email<'a> {
     /// ارسال ایمیل تراکنشی با متن/HTML، پیوست، قالب و زمان‌بندی.
     ///
     /// `params` is a JSON object (use `serde_json::json!`):
-    /// - `from` (string, required): نشانی فرستنده (صندوق شما یا دامنهٔ تأییدشده).
+    /// - `from` (string, required): نشانی فرستنده (صندوق شما یا دامنه تأییدشده).
     /// - `fromName` (string): نام نمایشی فرستنده.
     /// - `to` (string | string[], required): گیرنده(ها)؛ حداکثر به تعداد مجاز بسته (پیش‌فرض ۵۰ در کل to/cc/bcc).
     /// - `cc` (string[]): رونوشت.
@@ -1162,7 +1162,7 @@ impl<'a> Email<'a> {
     /// - `status` (string): `queued|sending|sent|delivered|bounced|failed|complained|canceled`
     /// - `source` (string): `panel|api|smtp|system`
     /// - `q` (string): جستجو در موضوع و فرستنده.
-    /// - `before` (string): شناسه برای صفحهٔ بعد.
+    /// - `before` (string): شناسه برای صفحه بعد.
     /// - `limit` (number): تا ۲۰۰ (پیش‌فرض ۵۰).
     pub async fn list_outbound(&self, params: Value) -> Result<Value> {
         self.t
@@ -1184,7 +1184,7 @@ impl<'a> Email<'a> {
     ///
     /// `POST /email/outbound/{id}/cancel` · scope `email.send`
     ///
-    /// نامهٔ زمان‌بندی‌شدهٔ هنوز ارسال‌نشده را لغو و هزینه را برمی‌گرداند.
+    /// نامه زمان‌بندی‌شده هنوز ارسال‌نشده را لغو و هزینه را برمی‌گرداند.
     pub async fn cancel(&self, id: &str) -> Result<Value> {
         self.t
             .call(
@@ -1262,14 +1262,14 @@ impl<'a> Email<'a> {
     /// نامه‌های صندوق با پوشه، دسته، جستجو و صفحه‌بندی.
     ///
     /// `params` is a JSON object (use `serde_json::json!`):
-    /// - `mailboxId` (string): یک صندوق (پیش‌فرض: همهٔ صندوق‌ها).
+    /// - `mailboxId` (string): یک صندوق (پیش‌فرض: همه صندوق‌ها).
     /// - `folder` (string): پیش‌فرض `inbox`.
-    /// - `category` (string): دستهٔ صندوق ورودی.
-    /// - `q` (string): جستجو در همهٔ پوشه‌ها.
+    /// - `category` (string): دسته صندوق ورودی.
+    /// - `q` (string): جستجو در همه پوشه‌ها.
     /// - `unread` (boolean): فقط خوانده‌نشده.
     /// - `starred` (boolean): فقط ستاره‌دار.
     /// - `hasAttachment` (boolean): فقط با پیوست.
-    /// - `before` (string): صفحهٔ بعد.
+    /// - `before` (string): صفحه بعد.
     /// - `limit` (number): تا ۱۰۰.
     pub async fn list_messages(&self, params: Value) -> Result<Value> {
         self.t
@@ -1419,10 +1419,10 @@ impl<'a> Email<'a> {
     ///
     /// `POST /email/mailboxes` · scope `email.manage`
     ///
-    /// برای دامنهٔ خود صندوق (و زیرمجموعه) بسازید.
+    /// برای دامنه خود صندوق (و زیرمجموعه) بسازید.
     ///
     /// `params` is a JSON object (use `serde_json::json!`):
-    /// - `domainId` (string, required): شناسهٔ دامنه.
+    /// - `domainId` (string, required): شناسه دامنه.
     /// - `local` (string, required): بخش قبل از @.
     /// - `displayName` (string): نام نمایشی.
     /// - `password` (string): حداقل ۱۰ نویسه.
@@ -1499,7 +1499,7 @@ impl<'a> Email<'a> {
     ///
     /// `GET /email/me` · scope `email.read`
     ///
-    /// اشتراک فعال، سقف‌ها، سهمیهٔ ماهانه، بستهٔ ارسال و موجودی کیف پول برای ایمیل.
+    /// اشتراک فعال، سقف‌ها، سهمیه ماهانه، بسته ارسال و موجودی کیف پول برای ایمیل.
     pub async fn me(&self) -> Result<Value> {
         self.t
             .call(
@@ -1591,7 +1591,7 @@ impl<'a> Email<'a> {
     ///
     /// `GET /email/counts` · scope `email.read`
     ///
-    /// تعداد نامهٔ خوانده‌نشده به تفکیک پوشه و دسته، به‌همراه ستاره‌دارها و پیش‌نویس‌ها.
+    /// تعداد نامه خوانده‌نشده به تفکیک پوشه و دسته، به‌همراه ستاره‌دارها و پیش‌نویس‌ها.
     ///
     /// `params` is a JSON object (use `serde_json::json!`):
     /// - `mailboxId` (string): فقط یک صندوق.
@@ -1611,11 +1611,11 @@ impl<'a> Email<'a> {
             .into_value()
     }
 
-    /// رشتهٔ گفتگو
+    /// رشته گفتگو
     ///
     /// `GET /email/threads/{threadId}` · scope `email.read`
     ///
-    /// همهٔ نامه‌های یک گفتگو به ترتیب زمان.
+    /// همه نامه‌های یک گفتگو به ترتیب زمان.
     pub async fn thread(&self, thread_id: &str) -> Result<Value> {
         self.t
             .call(
@@ -1683,14 +1683,14 @@ impl<'a> Email<'a> {
             .into_value()
     }
 
-    /// ذخیرهٔ پیش‌نویس
+    /// ذخیره پیش‌نویس
     ///
     /// `POST /email/drafts` · scope `email.manage`
     ///
     /// پیش‌نویس جدید می‌سازد یا با `id` پیش‌نویس موجود را ویرایش می‌کند.
     ///
     /// `params` is a JSON object (use `serde_json::json!`):
-    /// - `id` (string): شناسهٔ پیش‌نویس برای ویرایش.
+    /// - `id` (string): شناسه پیش‌نویس برای ویرایش.
     /// - `mailboxId` (string, required): صندوق مبدا.
     /// - `to` (string[]): گیرندگان.
     /// - `cc` (string[]): رونوشت.
@@ -1718,7 +1718,7 @@ impl<'a> Email<'a> {
     ///
     /// `POST /email/messages/empty` · scope `email.manage`
     ///
-    /// همهٔ نامه‌های پوشهٔ `trash` یا `spam` را برای همیشه حذف می‌کند.
+    /// همه نامه‌های پوشه `trash` یا `spam` را برای همیشه حذف می‌کند.
     ///
     /// `params` is a JSON object (use `serde_json::json!`):
     /// - `folder` (string, required): `trash` یا `spam`.
@@ -1767,7 +1767,7 @@ impl<'a> Email<'a> {
     ///
     /// `GET /email/mailboxes` · scope `email.read`
     ///
-    /// صندوق‌های سازمانی و حساب‌های شخصی متصل‌شدهٔ شما، و صندوق‌هایی که به شما تخصیص داده شده است.
+    /// صندوق‌های سازمانی و حساب‌های شخصی متصل‌شده شما، و صندوق‌هایی که به شما تخصیص داده شده است.
     pub async fn list_mailboxes(&self) -> Result<Value> {
         self.t
             .call(
@@ -1809,14 +1809,14 @@ impl<'a> Email<'a> {
     ///
     /// `PATCH /email/mailboxes/{id}` · scope `email.manage`
     ///
-    /// نام نمایشی، امضا، پاسخ خودکار، تخصیص به همکار و سهمیهٔ فضا را تغییر می‌دهد.
+    /// نام نمایشی، امضا، پاسخ خودکار، تخصیص به همکار و سهمیه فضا را تغییر می‌دهد.
     ///
     /// `params` is a JSON object (use `serde_json::json!`):
     /// - `displayName` (string | null): نام نمایشی.
     /// - `signature` (string | null): امضای خودکار (حداکثر ۵۰۰۰ نویسه).
     /// - `autoReply` (object | null): `{enabled, subject, body, until?}`.
-    /// - `assigneeUserId` (string | null): شناسهٔ همکاری که صندوق به او تخصیص می‌یابد.
-    /// - `quotaMb` (number): سهمیهٔ فضا (۵۰ تا ۱٬۰۰۰٬۰۰۰ مگابایت).
+    /// - `assigneeUserId` (string | null): شناسه همکاری که صندوق به او تخصیص می‌یابد.
+    /// - `quotaMb` (number): سهمیه فضا (۵۰ تا ۱٬۰۰۰٬۰۰۰ مگابایت).
     /// - `portalEnabled` (boolean): دسترسی به وب‌میل.
     pub async fn update_mailbox(&self, id: &str, params: Value) -> Result<Value> {
         self.t
@@ -1862,7 +1862,7 @@ impl<'a> Email<'a> {
     ///
     /// `DELETE /email/mailboxes/{id}` · scope `email.manage`
     ///
-    /// صندوق و همهٔ نامه‌های آن را حذف می‌کند.
+    /// صندوق و همه نامه‌های آن را حذف می‌کند.
     pub async fn delete_mailbox(&self, id: &str) -> Result<Value> {
         self.t
             .call(
@@ -1904,7 +1904,7 @@ impl<'a> Email<'a> {
     ///
     /// `PUT /email/domains/{id}/catch-all` · scope `email.manage`
     ///
-    /// نامهٔ ارسال‌شده به هر نشانی ناموجود دامنه را به یک صندوق می‌رساند.
+    /// نامه ارسال‌شده به هر نشانی ناموجود دامنه را به یک صندوق می‌رساند.
     ///
     /// `params` is a JSON object (use `serde_json::json!`):
     /// - `address` (string | null, required): نشانی مقصد یا null.
@@ -1928,7 +1928,7 @@ impl<'a> Email<'a> {
     ///
     /// `DELETE /email/domains/{id}` · scope `email.manage`
     ///
-    /// دامنه با همهٔ صندوق‌ها، نام‌های مستعار و نامه‌هایش حذف می‌شود.
+    /// دامنه با همه صندوق‌ها، نام‌های مستعار و نامه‌هایش حذف می‌شود.
     pub async fn delete_domain(&self, id: &str) -> Result<Value> {
         self.t
             .call(
@@ -2075,7 +2075,7 @@ impl<'a> Email<'a> {
     /// - `phone` (string): تلفن.
     /// - `note` (string): یادداشت (حداکثر ۵۰۰ نویسه).
     /// - `groups` (string[]): گروه‌ها (حداکثر ۱۰).
-    /// - `isBlocked` (boolean): مسدود؛ نامهٔ این فرستنده به هرزنامه می‌رود.
+    /// - `isBlocked` (boolean): مسدود؛ نامه این فرستنده به هرزنامه می‌رود.
     pub async fn add_contact(&self, params: Value) -> Result<Value> {
         self.t
             .call(
@@ -2105,7 +2105,7 @@ impl<'a> Email<'a> {
     /// - `phone` (string): تلفن.
     /// - `note` (string): یادداشت (حداکثر ۵۰۰ نویسه).
     /// - `groups` (string[]): گروه‌ها (حداکثر ۱۰).
-    /// - `isBlocked` (boolean): مسدود؛ نامهٔ این فرستنده به هرزنامه می‌رود.
+    /// - `isBlocked` (boolean): مسدود؛ نامه این فرستنده به هرزنامه می‌رود.
     pub async fn update_contact(&self, id: &str, params: Value) -> Result<Value> {
         self.t
             .call(
@@ -2147,7 +2147,7 @@ impl<'a> Email<'a> {
     ///
     /// `GET /email/contacts.csv` · scope `email.read`
     ///
-    /// همهٔ مخاطبین به‌صورت فایل CSV.
+    /// همه مخاطبین به‌صورت فایل CSV.
     pub async fn contacts_csv(&self) -> Result<Value> {
         self.t
             .call(
@@ -2287,7 +2287,7 @@ impl<'a> Email<'a> {
     ///
     /// `DELETE /email/labels/{id}` · scope `email.manage`
     ///
-    /// برچسب را از همهٔ نامه‌ها برمی‌دارد.
+    /// برچسب را از همه نامه‌ها برمی‌دارد.
     pub async fn delete_label(&self, id: &str) -> Result<Value> {
         self.t
             .call(
@@ -2308,7 +2308,7 @@ impl<'a> Email<'a> {
     ///
     /// `GET /email/rules` · scope `email.read`
     ///
-    /// قوانین خودکار پردازش نامهٔ ورودی.
+    /// قوانین خودکار پردازش نامه ورودی.
     pub async fn list_rules(&self) -> Result<Value> {
         self.t
             .call(
@@ -2334,7 +2334,7 @@ impl<'a> Email<'a> {
     /// `params` is a JSON object (use `serde_json::json!`):
     /// - `name` (string, required): نام قانون.
     /// - `mailboxId` (string | null): فقط یک صندوق؛ null یعنی همه.
-    /// - `matchAll` (boolean): true یعنی همهٔ شرط‌ها (و)، false یعنی هرکدام (یا). پیش‌فرض true.
+    /// - `matchAll` (boolean): true یعنی همه شرط‌ها (و)، false یعنی هرکدام (یا). پیش‌فرض true.
     /// - `conditions` (object[], required): `{field, op, value?}`؛ field: from، to، subject، body، hasAttachment، category؛ op: contains، equals، startsWith، endsWith، not_contains، is_true (حداکثر ۱۰).
     /// - `actions` (object[], required): یکی از: `{type:"move",folder}`، `{type:"label",labelId}`، `markRead`، `star`، `{type:"forward",to}`، `{type:"category",category}`، `stop` (حداکثر ۱۰).
     /// - `sort` (number): ترتیب اجرا؛ کوچک‌تر زودتر.
@@ -2364,7 +2364,7 @@ impl<'a> Email<'a> {
     /// `params` is a JSON object (use `serde_json::json!`):
     /// - `name` (string): نام قانون.
     /// - `mailboxId` (string | null): فقط یک صندوق؛ null یعنی همه.
-    /// - `matchAll` (boolean): true یعنی همهٔ شرط‌ها (و)، false یعنی هرکدام (یا). پیش‌فرض true.
+    /// - `matchAll` (boolean): true یعنی همه شرط‌ها (و)، false یعنی هرکدام (یا). پیش‌فرض true.
     /// - `conditions` (object[]): `{field, op, value?}`؛ field: from، to، subject، body، hasAttachment، category؛ op: contains، equals، startsWith، endsWith، not_contains، is_true (حداکثر ۱۰).
     /// - `actions` (object[]): یکی از: `{type:"move",folder}`، `{type:"label",labelId}`، `markRead`، `star`، `{type:"forward",to}`، `{type:"category",category}`، `stop` (حداکثر ۱۰).
     /// - `sort` (number): ترتیب اجرا؛ کوچک‌تر زودتر.
@@ -2410,7 +2410,7 @@ impl<'a> Email<'a> {
     ///
     /// `GET /email/templates` · scope `email.read`
     ///
-    /// قالب‌های ذخیره‌شدهٔ ارسال.
+    /// قالب‌های ذخیره‌شده ارسال.
     pub async fn list_templates(&self) -> Result<Value> {
         self.t
             .call(
@@ -2522,7 +2522,7 @@ impl<'a> Email<'a> {
     ///
     /// `params` is a JSON object (use `serde_json::json!`):
     /// - `channel` (string, required): کانال مقصد.
-    /// - `target` (string, required): شمارهٔ موبایل یا شناسهٔ گفتگو.
+    /// - `target` (string, required): شماره موبایل یا شناسه گفتگو.
     /// - `mailbox` (string): فقط این صندوق.
     /// - `senderContains` (string): فقط فرستنده‌ای که نشانی‌اش شامل این متن است.
     /// - `label` (string): برچسب نمایشی.
@@ -2657,7 +2657,7 @@ impl<'a> Email<'a> {
     ///
     /// `GET /email/sender-icon/{domain}` · scope `email.read`
     ///
-    /// تصویر نمادِ دامنهٔ فرستنده برای نمایش در صندوق.
+    /// تصویر نمادِ دامنه فرستنده برای نمایش در صندوق.
     pub async fn sender_icon(&self, domain: &str) -> Result<Value> {
         self.t
             .call(
@@ -2693,9 +2693,9 @@ impl<'a> Tts<'a> {
     ///
     /// `params` is a JSON object (use `serde_json::json!`):
     /// - `text` (string, required): متن فارسی؛ حداکثر ۱۵۰۰ حرف (تنظیم سامانه؛ در آزمایش رایگان کوتاه‌تر).
-    /// - `voice` (string): شناسهٔ صدا مثل char_teacher_lady؛ فهرست در GET /public/tts/info. پیش‌فرض: صدای پیش‌فرض سامانه.
+    /// - `voice` (string): شناسه صدا مثل char_teacher_lady؛ فهرست در GET /public/tts/info. پیش‌فرض: صدای پیش‌فرض سامانه.
     /// - `format` (string): wav8k (پیش‌فرض)، wav16k، sln، ulaw یا alaw.
-    /// - `key` (string): کلید API با دامنهٔ tts.say (به‌جای هدر Authorization، برای سانترال‌ها).
+    /// - `key` (string): کلید API با دامنه tts.say (به‌جای هدر Authorization، برای سانترال‌ها).
     pub async fn say_get(&self, params: Value) -> Result<Vec<u8>> {
         Ok(self
             .t
@@ -2717,11 +2717,11 @@ impl<'a> Tts<'a> {
     ///
     /// `POST /tts/say` · scope `tts.say` · sandbox OK
     ///
-    /// همان عملیات GET با بدنهٔ JSON؛ برای متن‌های بلند یا وقتی نمی‌خواهید متن در آدرس بیاید.
+    /// همان عملیات GET با بدنه JSON؛ برای متن‌های بلند یا وقتی نمی‌خواهید متن در آدرس بیاید.
     ///
     /// `params` is a JSON object (use `serde_json::json!`):
     /// - `text` (string, required): متن فارسی.
-    /// - `voice` (string): شناسهٔ صدا.
+    /// - `voice` (string): شناسه صدا.
     /// - `format` (string): wav8k، wav16k، sln، ulaw یا alaw.
     pub async fn say_post(&self, params: Value) -> Result<Vec<u8>> {
         Ok(self
@@ -2740,11 +2740,11 @@ impl<'a> Tts<'a> {
             .body)
     }
 
-    /// صداها، قالب‌ها و تعرفهٔ TTS
+    /// صداها، قالب‌ها و تعرفه TTS
     ///
     /// `GET /public/tts/info`
     ///
-    /// فهرست صداها و قالب‌های در دسترس، سقف‌ها و تعرفهٔ پایه؛ بدون کلید.
+    /// فهرست صداها و قالب‌های در دسترس، سقف‌ها و تعرفه پایه؛ بدون کلید.
     pub async fn info(&self) -> Result<Value> {
         self.t
             .call(
@@ -2821,12 +2821,12 @@ impl<'a> Ai<'a> {
     /// درخواست چت سازگار با OpenAI، با پاسخ عادی یا جریانی (SSE).
     ///
     /// `params` is a JSON object (use `serde_json::json!`):
-    /// - `model` (string, required): کد مدل از `GET /ai/models` (حداکثر ۶۰ نویسه).
+    /// - `model` (string): کد مدل از `GET /ai/models` (حداکثر ۶۰ نویسه). اگر نفرستید، مدل پیش‌فرض پلتفرم استفاده می‌شود و نام آن در `model` پاسخ می‌آید.
     /// - `messages` ({role, content}[], required): پیام‌ها؛ `role` یکی از `system`، `user`، `assistant`.
     /// - `max_tokens` (integer): سقف توکن خروجی (۱ تا ۲۰۰٬۰۰۰).
     /// - `temperature` (number): خلاقیت، ۰ تا ۲.
-    /// - `top_p` (number): نمونه‌گیری هستهٔ احتمال، بیشتر از ۰ و حداکثر ۱.
-    /// - `stop` (string | string[]): تا ۴ رشتهٔ توقف.
+    /// - `top_p` (number): نمونه‌گیری هسته احتمال، بیشتر از ۰ و حداکثر ۱.
+    /// - `stop` (string | string[]): تا ۴ رشته توقف.
     /// - `stream` (boolean): پاسخ جریانی SSE.
     pub async fn chat(&self, params: Value) -> Result<Value> {
         self.t
@@ -2852,7 +2852,7 @@ impl<'a> Ai<'a> {
     ///
     /// `params` is a JSON object (use `serde_json::json!`):
     /// - `prompt` (string, required): توضیح تصویر (حداکثر ۴۰۰۰ نویسه).
-    /// - `model` (string): کد مدل (فقط اگر گروه شما اجازهٔ انتخاب دارد).
+    /// - `model` (string): کد مدل (فقط اگر گروه شما اجازه انتخاب دارد).
     /// - `n` (integer): تعداد تصویر (۱ تا ۴، پیش‌فرض ۱).
     /// - `size` (string): اندازه؛ پیش‌فرض `1024x1024`.
     pub async fn images(&self, params: Value) -> Result<Value> {
@@ -2956,12 +2956,12 @@ impl<'a> Ai<'a> {
     ///
     /// `POST /ai/decisions` · scope `ai.decide`
     ///
-    /// به چند پرسش دربارهٔ یک `state` با احتمال جواب می‌دهد؛ بدون متن تولیدی.
+    /// به چند پرسش درباره یک `state` با احتمال جواب می‌دهد؛ بدون متن تولیدی.
     ///
     /// `params` is a JSON object (use `serde_json::json!`):
-    /// - `state` (string | object | array, required): موضوعی که دربارهٔ آن پرسیده می‌شود.
+    /// - `state` (string | object | array, required): موضوعی که درباره آن پرسیده می‌شود.
     /// - `questions` (object, required): شناسه (حروف انگلیسی/عدد، حداکثر ۴۰ نویسه) ← پرسش؛ هر پرسش: `type`، `instructions` و `criteria`.
-    /// - `model` (string): کد مدل (فقط اگر گروه شما اجازهٔ انتخاب دارد).
+    /// - `model` (string): کد مدل (فقط اگر گروه شما اجازه انتخاب دارد).
     pub async fn decisions(&self, params: Value) -> Result<Value> {
         self.t
             .call(
@@ -2987,8 +2987,8 @@ impl<'a> Ai<'a> {
     /// `params` is a JSON object (use `serde_json::json!`):
     /// - `query` (string, required): پرسش (حداکثر ۲۰۰۰ نویسه).
     /// - `documents` (string[], required): اسناد (۱ تا ۱۰۰ مورد).
-    /// - `top_n` (integer): فقط n نتیجهٔ برتر؛ پیش‌فرض همه.
-    /// - `model` (string): کد مدل (فقط اگر گروه شما اجازهٔ انتخاب دارد).
+    /// - `top_n` (integer): فقط n نتیجه برتر؛ پیش‌فرض همه.
+    /// - `model` (string): کد مدل (فقط اگر گروه شما اجازه انتخاب دارد).
     pub async fn rerank(&self, params: Value) -> Result<Value> {
         self.t
             .call(
@@ -3014,7 +3014,7 @@ impl<'a> Ai<'a> {
     /// `params` is a JSON object (use `serde_json::json!`):
     /// - `prompt` (string, required): توضیح صدا (حداکثر ۲۰۰۰ نویسه).
     /// - `durationSec` (integer): طول تقریبی به ثانیه (۱ تا ۳۰۰، پیش‌فرض ۱۰).
-    /// - `model` (string): کد مدل (فقط اگر گروه شما اجازهٔ انتخاب دارد).
+    /// - `model` (string): کد مدل (فقط اگر گروه شما اجازه انتخاب دارد).
     pub async fn audio(&self, params: Value) -> Result<Value> {
         self.t
             .call(
@@ -3074,10 +3074,10 @@ impl<'a> Video<'a> {
     /// - `durationSec` (integer, required): مدت ویدئو به ثانیه (۱ تا ۶۰، حداکثر طبق مدل).
     /// - `model` (string): کد مدل از `GET /video/models`؛ اگر نیاید استودیو انتخاب می‌کند.
     /// - `negativePrompt` (string): چیزهایی که نباید در ویدئو باشد (حداکثر ۱۰۰۰ نویسه).
-    /// - `imageMediaId` (string): شناسهٔ تصویر آپلودشده برای ساخت ویدئو از روی تصویر.
+    /// - `imageMediaId` (string): شناسه تصویر آپلودشده برای ساخت ویدئو از روی تصویر.
     /// - `aspect` ('16:9' | '9:16' | '1:1'): نسبت تصویر؛ پیش‌فرض `16:9`.
     /// - `resolution` ('720p' | '1080p'): کیفیت؛ پیش‌فرض `720p`.
-    /// - `seed` (integer): بذر تصادفی برای نتیجهٔ تکرارپذیر.
+    /// - `seed` (integer): بذر تصادفی برای نتیجه تکرارپذیر.
     /// - `idempotencyKey` (string): کلید یکتا (حداکثر ۱۰۰ نویسه) برای جلوگیری از ثبت دوباره.
     pub async fn create(&self, params: Value) -> Result<Value> {
         self.t
@@ -3102,8 +3102,8 @@ impl<'a> Video<'a> {
     /// کارهای ساخت ویدئوی شما، صفحه‌بندی‌شده.
     ///
     /// `params` is a JSON object (use `serde_json::json!`):
-    /// - `page` (integer): شمارهٔ صفحه، پیش‌فرض ۱.
-    /// - `pageSize` (integer): اندازهٔ صفحه، پیش‌فرض ۲۰.
+    /// - `page` (integer): شماره صفحه، پیش‌فرض ۱.
+    /// - `pageSize` (integer): اندازه صفحه، پیش‌فرض ۲۰.
     pub async fn list(&self, params: Value) -> Result<Value> {
         self.t
             .call(
@@ -3225,15 +3225,15 @@ impl<'a> Verify<'a> {
     /// `params` is a JSON object (use `serde_json::json!`):
     /// - `to` (string): موبایل مقصد.
     /// - `bot` ({id, ref}): مقصد از طریق بات پیام‌رسان.
-    /// - `lineId` (string | number): شناسهٔ خط ارسال، یا `sandbox`.
+    /// - `lineId` (string | number): شناسه خط ارسال، یا `sandbox`.
     /// - `push` ({appId, fallbackSms?}): ارسال به‌صورت پوش با بازگشت به پیامک؛ نیازمند `to`.
-    /// - `mode` ('code' | 'link' | 'both'): شیوهٔ تأیید.
+    /// - `mode` ('code' | 'link' | 'both'): شیوه تأیید.
     /// - `length` (integer): طول کد، ۴ تا ۸.
     /// - `ttlSec` (integer): اعتبار نشست به ثانیه، ۶۰ تا ۱۸۰۰.
     /// - `maxAttempts` (integer): حداکثر تلاش، ۳ تا ۱۰.
     /// - `redirectUrl` (string): آدرس بازگشت کاربر پس از تأیید.
     /// - `callbackUrl` (string): آدرس وب‌هوک نتیجه.
-    /// - `clientRef` (string): شناسهٔ دلخواه شما (حداکثر ۱۰۰ نویسه).
+    /// - `clientRef` (string): شناسه دلخواه شما (حداکثر ۱۰۰ نویسه).
     /// - `brandName` (string): نام برند در صفحه و پیام.
     /// - `brandColor` (string): رنگ برند، مثل `#FF3300`.
     pub async fn create(&self, params: Value) -> Result<Value> {
@@ -3340,11 +3340,11 @@ impl<'a> Verify<'a> {
             .into_value()
     }
 
-    /// اطلاعات صفحهٔ تأیید
+    /// اطلاعات صفحه تأیید
     ///
     /// `GET /verify/{token}`
     ///
-    /// اطلاعات نمایشی یک نشست تأیید برای صفحهٔ عمومی (بدون کلید).
+    /// اطلاعات نمایشی یک نشست تأیید برای صفحه عمومی (بدون کلید).
     pub async fn public_info(&self, token: &str) -> Result<Value> {
         self.t
             .call(
@@ -3385,7 +3385,7 @@ impl<'a> Verify<'a> {
             .into_value()
     }
 
-    /// ارسال دوبارهٔ کد
+    /// ارسال دوباره کد
     ///
     /// `POST /verify/{token}/resend`
     ///
@@ -3438,7 +3438,7 @@ impl<'a> Services<'a> {
             .into_value()
     }
 
-    /// تعرفهٔ سرویس‌ها
+    /// تعرفه سرویس‌ها
     ///
     /// `GET /services/prices` · scope `sms.read`
     ///
@@ -3484,7 +3484,7 @@ impl<'a> Services<'a> {
     ///
     /// `GET /services/voicefile/files` · scope `sms.read`
     ///
-    /// فهرست پیام‌های صوتی آمادهٔ قابل پخش با `fileId` و عنوان.
+    /// فهرست پیام‌های صوتی آماده قابل پخش با `fileId` و عنوان.
     pub async fn voicefiles(&self) -> Result<Value> {
         self.t
             .call(
@@ -3710,7 +3710,7 @@ impl<'a> Voip<'a> {
         Self { t }
     }
 
-    /// تعرفهٔ تماس
+    /// تعرفه تماس
     ///
     /// `GET /voip/price` · scope `sms.read`
     ///
@@ -3738,9 +3738,9 @@ impl<'a> Voip<'a> {
     /// ابتدا با `from` تماس می‌گیرد و پس از پاسخ، به `to` وصل می‌کند.
     ///
     /// `params` is a JSON object (use `serde_json::json!`):
-    /// - `from` (string, required): شمارهٔ اول (۱۰ تا ۱۵ رقم).
-    /// - `to` (string, required): شمارهٔ مقصد.
-    /// - `callerId` (string): شمارهٔ نمایشی از خطوط خودتان.
+    /// - `from` (string, required): شماره اول (۱۰ تا ۱۵ رقم).
+    /// - `to` (string, required): شماره مقصد.
+    /// - `callerId` (string): شماره نمایشی از خطوط خودتان.
     /// - `projectId` (string): پروژه.
     /// - `record` (boolean): ضبط تماس.
     /// - `recordConsent` (boolean): تأیید اطلاع‌رسانی ضبط به طرفین؛ با `record` الزامی است.
@@ -3760,7 +3760,7 @@ impl<'a> Voip<'a> {
             .into_value()
     }
 
-    /// تاریخچهٔ تماس‌ها
+    /// تاریخچه تماس‌ها
     ///
     /// `GET /voip/calls` · scope `sms.read`
     ///
@@ -3844,11 +3844,11 @@ impl<'a> LinkTracker<'a> {
     /// پیامک حاوی لینک کوتاه یکتا برای هر گیرنده؛ کلیک‌ها شمارش می‌شود و می‌توانید آزمون A/B بگیرید.
     ///
     /// `params` is a JSON object (use `serde_json::json!`):
-    /// - `lineId` (string | number): شناسهٔ خط فرستنده.
+    /// - `lineId` (string | number): شناسه خط فرستنده.
     /// - `text` (string, required): متن پیام (حداکثر ۹۰۰ نویسه) با `{link}`.
     /// - `url` (string, required): نشانی مقصد (http/https، حداکثر ۵۰۰ نویسه).
-    /// - `variants` (string[]): تا ۲ نسخهٔ دیگرِ متن برای آزمون A/B.
-    /// - `holdoutPercent` (integer): درصد مخاطبانِ نگه‌داشته برای ارسال برندهٔ آزمون (۱۰ تا ۷۰).
+    /// - `variants` (string[]): تا ۲ نسخه دیگرِ متن برای آزمون A/B.
+    /// - `holdoutPercent` (integer): درصد مخاطبانِ نگه‌داشته برای ارسال برنده آزمون (۱۰ تا ۷۰).
     /// - `decideAfterMinutes` (integer): پس از چند دقیقه برنده تعیین شود (۱۵ تا ۱۰٬۰۸۰).
     /// - `to` (string[]): شماره‌های گیرنده (حداکثر ۱۰٬۰۰۰).
     /// - `groupIds` (string[]): گروه‌های دفترچه تلفن. حداقل یکی از `to` یا `groupIds` الزامی است.
@@ -3889,7 +3889,7 @@ impl<'a> LinkTracker<'a> {
             .into_value()
     }
 
-    /// تعیین فوری برندهٔ آزمون
+    /// تعیین فوری برنده آزمون
     ///
     /// `POST /link-tracker/holdouts/{id}/send-now` · scope `sms.send`
     ///
@@ -3967,7 +3967,7 @@ impl<'a> NumberBanks<'a> {
     ///
     /// `GET /number-banks` · scope `sms.read`
     ///
-    /// بانک‌های شمارهٔ در دسترس برای ارسال هدفمند به مخاطبان خارج از دفترچهٔ شما.
+    /// بانک‌های شماره در دسترس برای ارسال هدفمند به مخاطبان خارج از دفترچه شما.
     pub async fn list(&self) -> Result<Value> {
         self.t
             .call(
@@ -4005,16 +4005,16 @@ impl<'a> NumberBanks<'a> {
             .into_value()
     }
 
-    /// برآورد هزینهٔ ارسال از بانک
+    /// برآورد هزینه ارسال از بانک
     ///
     /// `POST /number-banks/quote` · scope `sms.read`
     ///
-    /// هزینهٔ ارسال به `count` شمارهٔ فیلترشده را بدون ارسال محاسبه می‌کند.
+    /// هزینه ارسال به `count` شماره فیلترشده را بدون ارسال محاسبه می‌کند.
     ///
     /// `params` is a JSON object (use `serde_json::json!`):
-    /// - `bankId` (string, required): شناسهٔ بانک.
-    /// - `count` (integer, required): تعداد شمارهٔ هدف.
-    /// - `filters` (object): `{ operator?: mci|irancell|rightel|other, province?, city?, tag? }`؛ همهٔ شروط با هم اعمال می‌شود.
+    /// - `bankId` (string, required): شناسه بانک.
+    /// - `count` (integer, required): تعداد شماره هدف.
+    /// - `filters` (object): `{ operator?: mci|irancell|rightel|other, province?, city?, tag? }`؛ همه شروط با هم اعمال می‌شود.
     /// - `lineId` (string | number): خط فرستنده.
     /// - `text` (string, required): متن پیام (حداکثر ۱۰۰۰ نویسه).
     pub async fn quote(&self, params: Value) -> Result<Value> {
@@ -4037,15 +4037,15 @@ impl<'a> NumberBanks<'a> {
     ///
     /// `POST /number-banks/send` · scope `sms.send`
     ///
-    /// پیام را برای `count` شمارهٔ فیلترشده از بانک می‌فرستد؛ کارمزد بانک و هزینهٔ پیامک با هم کسر می‌شود.
+    /// پیام را برای `count` شماره فیلترشده از بانک می‌فرستد؛ کارمزد بانک و هزینه پیامک با هم کسر می‌شود.
     ///
     /// `params` is a JSON object (use `serde_json::json!`):
-    /// - `bankId` (string, required): شناسهٔ بانک.
-    /// - `count` (integer, required): تعداد شمارهٔ هدف.
-    /// - `filters` (object): `{ operator?: mci|irancell|rightel|other, province?, city?, tag? }`؛ همهٔ شروط با هم اعمال می‌شود.
+    /// - `bankId` (string, required): شناسه بانک.
+    /// - `count` (integer, required): تعداد شماره هدف.
+    /// - `filters` (object): `{ operator?: mci|irancell|rightel|other, province?, city?, tag? }`؛ همه شروط با هم اعمال می‌شود.
     /// - `lineId` (string | number): خط فرستنده.
     /// - `text` (string, required): متن پیام.
-    /// - `idempotencyKey` (string): کلید یکتا (حداکثر ۱۰۰ نویسه). ارسال دوباره با همان کلید، کار تکراری نمی‌سازد و نتیجهٔ قبلی را برمی‌گرداند.
+    /// - `idempotencyKey` (string): کلید یکتا (حداکثر ۱۰۰ نویسه). ارسال دوباره با همان کلید، کار تکراری نمی‌سازد و نتیجه قبلی را برمی‌گرداند.
     pub async fn send(&self, params: Value) -> Result<Value> {
         self.t
             .call(
@@ -4077,14 +4077,14 @@ impl<'a> ProjectSms<'a> {
     ///
     /// `POST /project-sms/send` · scope `project.sms.send`
     ///
-    /// ارسال از بستهٔ پیامک پروژه (نه کیف پول شخصی).
+    /// ارسال از بسته پیامک پروژه (نه کیف پول شخصی).
     ///
     /// `params` is a JSON object (use `serde_json::json!`):
-    /// - `projectId` (string): شناسهٔ پروژه. کلید پروژه به یک پروژه بسته است و نیازی به این فیلد ندارد؛ کلید شخصی و توکن پنل باید آن را بدهند.
+    /// - `projectId` (string): شناسه پروژه. کلید پروژه به یک پروژه بسته است و نیازی به این فیلد ندارد؛ کلید شخصی و توکن پنل باید آن را بدهند.
     /// - `lineId` (string | number): خط فرستنده؛ اگر نیاید، خط پیش‌فرض پروژه.
     /// - `to` (string[], required): شماره‌های گیرنده.
     /// - `text` (string, required): متن پیام.
-    /// - `idempotencyKey` (string): کلید یکتا (حداکثر ۱۰۰ نویسه). ارسال دوباره با همان کلید، کار تکراری نمی‌سازد و نتیجهٔ قبلی را برمی‌گرداند.
+    /// - `idempotencyKey` (string): کلید یکتا (حداکثر ۱۰۰ نویسه). ارسال دوباره با همان کلید، کار تکراری نمی‌سازد و نتیجه قبلی را برمی‌گرداند.
     pub async fn send(&self, params: Value) -> Result<Value> {
         self.t
             .call(
@@ -4105,14 +4105,14 @@ impl<'a> ProjectSms<'a> {
     ///
     /// `POST /project-sms/pattern` · scope `project.sms.send`
     ///
-    /// ارسال پیام الگو‌محور (مثل OTP) از بستهٔ پروژه.
+    /// ارسال پیام الگو‌محور (مثل OTP) از بسته پروژه.
     ///
     /// `params` is a JSON object (use `serde_json::json!`):
-    /// - `projectId` (string): شناسهٔ پروژه. کلید پروژه به یک پروژه بسته است و نیازی به این فیلد ندارد؛ کلید شخصی و توکن پنل باید آن را بدهند.
+    /// - `projectId` (string): شناسه پروژه. کلید پروژه به یک پروژه بسته است و نیازی به این فیلد ندارد؛ کلید شخصی و توکن پنل باید آن را بدهند.
     /// - `code` (string, required): کد پترن.
-    /// - `to` (string, required): شمارهٔ گیرنده.
+    /// - `to` (string, required): شماره گیرنده.
     /// - `params` (object): مقدار متغیرهای قالب، مثلاً `{ "code": "123456" }`.
-    /// - `idempotencyKey` (string): کلید یکتا (حداکثر ۱۰۰ نویسه). ارسال دوباره با همان کلید، کار تکراری نمی‌سازد و نتیجهٔ قبلی را برمی‌گرداند.
+    /// - `idempotencyKey` (string): کلید یکتا (حداکثر ۱۰۰ نویسه). ارسال دوباره با همان کلید، کار تکراری نمی‌سازد و نتیجه قبلی را برمی‌گرداند.
     pub async fn pattern(&self, params: Value) -> Result<Value> {
         self.t
             .call(
@@ -4129,14 +4129,14 @@ impl<'a> ProjectSms<'a> {
             .into_value()
     }
 
-    /// برآورد هزینهٔ پیامک پروژه
+    /// برآورد هزینه پیامک پروژه
     ///
     /// `POST /project-sms/quote` · scope `project.sms.read`
     ///
     /// هزینه و تعداد بخش‌ها را بدون ارسال حساب می‌کند.
     ///
     /// `params` is a JSON object (use `serde_json::json!`):
-    /// - `projectId` (string): شناسهٔ پروژه. کلید پروژه به یک پروژه بسته است و نیازی به این فیلد ندارد؛ کلید شخصی و توکن پنل باید آن را بدهند.
+    /// - `projectId` (string): شناسه پروژه. کلید پروژه به یک پروژه بسته است و نیازی به این فیلد ندارد؛ کلید شخصی و توکن پنل باید آن را بدهند.
     /// - `lineId` (string | number): خط فرستنده.
     /// - `to` (string[], required): شماره‌ها.
     /// - `text` (string, required): متن.
@@ -4160,12 +4160,12 @@ impl<'a> ProjectSms<'a> {
     ///
     /// `GET /project-sms/messages` · scope `project.sms.read`
     ///
-    /// تاریخچهٔ پیامک‌های ارسالی پروژه، جدیدترین اول.
+    /// تاریخچه پیامک‌های ارسالی پروژه، جدیدترین اول.
     ///
     /// `params` is a JSON object (use `serde_json::json!`):
-    /// - `projectId` (string): شناسهٔ پروژه. کلید پروژه به یک پروژه بسته است و نیازی به این فیلد ندارد؛ کلید شخصی و توکن پنل باید آن را بدهند.
+    /// - `projectId` (string): شناسه پروژه. کلید پروژه به یک پروژه بسته است و نیازی به این فیلد ندارد؛ کلید شخصی و توکن پنل باید آن را بدهند.
     /// - `take` (integer): تعداد (۱ تا ۲۰۰).
-    /// - `before` (string): فقط پیام‌های با شناسهٔ کوچک‌تر.
+    /// - `before` (string): فقط پیام‌های با شناسه کوچک‌تر.
     pub async fn messages(&self, params: Value) -> Result<Value> {
         self.t
             .call(
@@ -4182,14 +4182,14 @@ impl<'a> ProjectSms<'a> {
             .into_value()
     }
 
-    /// مصرف بستهٔ پروژه
+    /// مصرف بسته پروژه
     ///
     /// `GET /project-sms/usage` · scope `project.sms.read`
     ///
-    /// باقی‌ماندهٔ بسته و مصرف پروژه.
+    /// باقی‌مانده بسته و مصرف پروژه.
     ///
     /// `params` is a JSON object (use `serde_json::json!`):
-    /// - `projectId` (string): شناسهٔ پروژه. کلید پروژه به یک پروژه بسته است و نیازی به این فیلد ندارد؛ کلید شخصی و توکن پنل باید آن را بدهند.
+    /// - `projectId` (string): شناسه پروژه. کلید پروژه به یک پروژه بسته است و نیازی به این فیلد ندارد؛ کلید شخصی و توکن پنل باید آن را بدهند.
     pub async fn usage(&self, params: Value) -> Result<Value> {
         self.t
             .call(
@@ -4338,7 +4338,7 @@ impl<'a> Bots<'a> {
     ///
     /// `GET /botbuilder/bots/{id}/messages` · scope `bot.read`
     ///
-    /// تاریخچهٔ پیام‌هایی که ربات فرستاده.
+    /// تاریخچه پیام‌هایی که ربات فرستاده.
     ///
     /// `params` is a JSON object (use `serde_json::json!`):
     /// - `take` (integer): تعداد (حداکثر ۲۰۰).
@@ -4433,9 +4433,9 @@ impl<'a> Bots<'a> {
     /// به یک مشترک (یا همه) پیام یا رسانه می‌فرستد.
     ///
     /// `params` is a JSON object (use `serde_json::json!`):
-    /// - `to` (object, required): مخاطب؛ دقیقاً یکی از `chatId`، `ref` (برچسب لینک عضویت)، `phone` (شمارهٔ ثبت‌شده در ربات) یا `all: true` (همهٔ مشترکین).
+    /// - `to` (object, required): مخاطب؛ دقیقاً یکی از `chatId`، `ref` (برچسب لینک عضویت)، `phone` (شماره ثبت‌شده در ربات) یا `all: true` (همه مشترکین).
     /// - `message` (object, required): `{ text?, parseMode?: HTML|Markdown, buttons?, media?: {type, url}, silent? }`؛ متن یا رسانه الزامی است (متن ≤۴۰۰۰ نویسه، کپشن ≤۱۰۰۰). دکمه‌ها آرایه‌ای از ردیف‌ها (هر ردیف ۱ تا ۴ دکمه با `url` یا `callback`)، و نشانی رسانه باید https باشد.
-    /// - `idempotencyKey` (string): کلید یکتا (حداکثر ۱۰۰ نویسه). ارسال دوباره با همان کلید، کار تکراری نمی‌سازد و نتیجهٔ قبلی را برمی‌گرداند.
+    /// - `idempotencyKey` (string): کلید یکتا (حداکثر ۱۰۰ نویسه). ارسال دوباره با همان کلید، کار تکراری نمی‌سازد و نتیجه قبلی را برمی‌گرداند.
     pub async fn send(&self, id: &str, params: Value) -> Result<Value> {
         self.t
             .call(
@@ -4459,10 +4459,10 @@ impl<'a> Bots<'a> {
     /// کدی عددی می‌سازد، برای مشترک می‌فرستد و خودِ کد را برمی‌گرداند.
     ///
     /// `params` is a JSON object (use `serde_json::json!`):
-    /// - `to` (object, required): مخاطب؛ دقیقاً یکی از `chatId`، `ref` (برچسب لینک عضویت)، `phone` (شمارهٔ ثبت‌شده در ربات) یا `all: true` (همهٔ مشترکین).
+    /// - `to` (object, required): مخاطب؛ دقیقاً یکی از `chatId`، `ref` (برچسب لینک عضویت)، `phone` (شماره ثبت‌شده در ربات) یا `all: true` (همه مشترکین).
     /// - `length` (integer): تعداد ارقام (۴ تا ۸).
     /// - `template` (string): متن پیام شامل `{code}`.
-    /// - `idempotencyKey` (string): کلید یکتا (حداکثر ۱۰۰ نویسه). ارسال دوباره با همان کلید، کار تکراری نمی‌سازد و نتیجهٔ قبلی را برمی‌گرداند.
+    /// - `idempotencyKey` (string): کلید یکتا (حداکثر ۱۰۰ نویسه). ارسال دوباره با همان کلید، کار تکراری نمی‌سازد و نتیجه قبلی را برمی‌گرداند.
     pub async fn otp(&self, id: &str, params: Value) -> Result<Value> {
         self.t
             .call(
@@ -4544,10 +4544,10 @@ impl<'a> Push<'a> {
     /// `params` is a JSON object (use `serde_json::json!`):
     /// - `name` (string, required): نام اپ (۱ تا ۸۰ نویسه).
     /// - `serviceAccount` (object | string, required): فایل حساب سرویس Firebase.
-    /// - `projectId` (string): پروژهٔ سازمانی.
+    /// - `projectId` (string): پروژه سازمانی.
     /// - `description` (string): توضیح (≤۲۵۵).
     /// - `logo` (string): نشانی لوگو (http/https).
-    /// - `platforms` (string[]): زیرمجموعهٔ `android`، `ios`، `web`.
+    /// - `platforms` (string[]): زیرمجموعه `android`، `ios`، `web`.
     pub async fn create_app(&self, params: Value) -> Result<Value> {
         self.t
             .call(
@@ -4591,7 +4591,7 @@ impl<'a> Push<'a> {
             .into_value()
     }
 
-    /// جایگزینی اعتبارنامهٔ Firebase
+    /// جایگزینی اعتبارنامه Firebase
     ///
     /// `PUT /sdk-apps/{id}/credential` · scope `broker.write`
     ///
@@ -4640,10 +4640,10 @@ impl<'a> Push<'a> {
     ///
     /// `POST /sdk-apps/{id}/move` · scope `broker.write`
     ///
-    /// اپ را به یک پروژهٔ سازمانی می‌برد.
+    /// اپ را به یک پروژه سازمانی می‌برد.
     ///
     /// `params` is a JSON object (use `serde_json::json!`):
-    /// - `projectId` (string, required): پروژهٔ مقصد.
+    /// - `projectId` (string, required): پروژه مقصد.
     pub async fn move_app(&self, id: &str, params: Value) -> Result<Value> {
         self.t
             .call(
@@ -4690,7 +4690,7 @@ impl<'a> Push<'a> {
     /// `params` is a JSON object (use `serde_json::json!`):
     /// - `page` (integer): صفحه (پیش‌فرض ۱).
     /// - `pageSize` (integer): اندازه (۱ تا ۱۰۰، پیش‌فرض ۲۵).
-    /// - `externalId` (string): شناسهٔ کاربر در سامانهٔ شما.
+    /// - `externalId` (string): شناسه کاربر در سامانه شما.
     /// - `status` (string): وضعیت دستگاه.
     /// - `linked` (string): `true` یا `false`.
     /// - `q` (string): جست‌وجو.
@@ -4756,7 +4756,7 @@ impl<'a> Push<'a> {
     ///
     /// `GET /sdk-apps/{id}/contacts` · scope `broker.write`
     ///
-    /// مخاطبان دفترچهٔ مالک را بر اساس موبایل/ایمیل/نام می‌یابد.
+    /// مخاطبان دفترچه مالک را بر اساس موبایل/ایمیل/نام می‌یابد.
     ///
     /// `params` is a JSON object (use `serde_json::json!`):
     /// - `q` (string): عبارت جست‌وجو (≤۱۰۰).
@@ -4783,7 +4783,7 @@ impl<'a> Push<'a> {
     /// دستگاه را به یک مخاطب موجود یا جدید وصل می‌کند.
     ///
     /// `params` is a JSON object (use `serde_json::json!`):
-    /// - `contactId` (string): شناسهٔ مخاطب موجود.
+    /// - `contactId` (string): شناسه مخاطب موجود.
     /// - `contact` (object): مشخصات مخاطب جدید/به‌روزشده.
     pub async fn device_link(&self, id: &str, device_id: &str, params: Value) -> Result<Value> {
         self.t
@@ -4826,14 +4826,14 @@ impl<'a> Push<'a> {
     ///
     /// `POST /sdk-apps/{id}/send` · scope `broker.write`
     ///
-    /// پوش را به همهٔ دستگاه‌ها، یک موضوع، شناسه‌ها، موبایل‌ها، گروه دفترچه یا یک بخش‌بندی می‌فرستد.
+    /// پوش را به همه دستگاه‌ها، یک موضوع، شناسه‌ها، موبایل‌ها، گروه دفترچه یا یک بخش‌بندی می‌فرستد.
     ///
     /// `params` is a JSON object (use `serde_json::json!`):
     /// - `message` (object, required): محتوای پوش (عنوان، متن، تصویر، لینک، داده).
     /// - `target` (object, required): مخاطب (بالا).
     /// - `sendAt` (string (ISO 8601)): ارسال بعداً (حداکثر ۳۰ روز).
     /// - `sendLocal` (object): `{ time: "HH:MM" }` ارسال با ساعت محلی هر دستگاه؛ همراه `sendAt` نمی‌آید.
-    /// - `quietHours` (object): `{ from, to }` (HH:MM) بازهٔ سکوت؛ ممکن است از نیمه‌شب بگذرد.
+    /// - `quietHours` (object): `{ from, to }` (HH:MM) بازه سکوت؛ ممکن است از نیمه‌شب بگذرد.
     /// - `variants` (object[]): تا ۳ نسخه: `{ message, percent }`؛ جمع درصدها ≤۹۹.
     /// - `smsFallback` (object): `{ text }` پیامک جایگزین (فقط اپ شخصی).
     pub async fn send(&self, id: &str, params: Value) -> Result<Value> {
@@ -4877,7 +4877,7 @@ impl<'a> Push<'a> {
     ///
     /// `GET /sdk-apps/{id}/messages` · scope `broker.read`
     ///
-    /// تاریخچهٔ پوش‌ها با وضعیت و شمارنده‌ها.
+    /// تاریخچه پوش‌ها با وضعیت و شمارنده‌ها.
     ///
     /// `params` is a JSON object (use `serde_json::json!`):
     /// - `page` (integer): صفحه.
@@ -4902,7 +4902,7 @@ impl<'a> Push<'a> {
     ///
     /// `GET /sdk-apps/{id}/messages/{messageId}/stats` · scope `broker.read`
     ///
-    /// تحویل، باز شدن و کلیک و ریز هر نسخهٔ A/B.
+    /// تحویل، باز شدن و کلیک و ریز هر نسخه A/B.
     pub async fn message_stats(&self, id: &str, message_id: &str) -> Result<Value> {
         self.t
             .call(
@@ -4923,7 +4923,7 @@ impl<'a> Push<'a> {
     ///
     /// `GET /sdk-apps/{id}/messages/export.csv` · scope `broker.read`
     ///
-    /// همهٔ پوش‌های اپ را به‌صورت فایل CSV می‌دهد.
+    /// همه پوش‌های اپ را به‌صورت فایل CSV می‌دهد.
     pub async fn messages_csv(&self, id: &str) -> Result<Value> {
         self.t
             .call(
@@ -4944,7 +4944,7 @@ impl<'a> Push<'a> {
     ///
     /// `GET /sdk-apps/{id}/analytics` · scope `broker.read`
     ///
-    /// شمار دستگاه فعال، ارسال، تحویل و باز شدن در بازهٔ روزهای اخیر.
+    /// شمار دستگاه فعال، ارسال، تحویل و باز شدن در بازه روزهای اخیر.
     ///
     /// `params` is a JSON object (use `serde_json::json!`):
     /// - `days` (integer): تعداد روز.
@@ -5016,9 +5016,9 @@ impl<'a> Push<'a> {
     /// کلید APNs اپل را برای ارسال مستقیم به iOS ثبت می‌کند.
     ///
     /// `params` is a JSON object (use `serde_json::json!`):
-    /// - `keyId` (string, required): شناسهٔ کلید (۱۰ نویسهٔ بزرگ/رقم).
-    /// - `teamId` (string, required): شناسهٔ تیم (۱۰ نویسه).
-    /// - `bundleId` (string, required): شناسهٔ بسته.
+    /// - `keyId` (string, required): شناسه کلید (۱۰ نویسه بزرگ/رقم).
+    /// - `teamId` (string, required): شناسه تیم (۱۰ نویسه).
+    /// - `bundleId` (string, required): شناسه بسته.
     /// - `key` (string, required): محتوای فایل `.p8`.
     /// - `sandbox` (boolean): محیط آزمایشی اپل.
     pub async fn set_apns(&self, id: &str, params: Value) -> Result<Value> {
@@ -5136,7 +5136,7 @@ impl<'a> Push<'a> {
     /// - `triggerEvent` (string, required): رویدادی که اپ گزارش می‌دهد و اجرا را آغاز می‌کند.
     /// - `cancelOnEvent` (string): رویدادی که اجرای در انتظار را لغو می‌کند (مثلاً خرید).
     /// - `delaySeconds` (integer): تأخیر تا ارسال.
-    /// - `capHours` (integer): حداقل فاصلهٔ دو ارسال برای یک دستگاه (ساعت، حداکثر ۲۱۶۰).
+    /// - `capHours` (integer): حداقل فاصله دو ارسال برای یک دستگاه (ساعت، حداکثر ۲۱۶۰).
     /// - `message` (object, required): محتوای پوش.
     pub async fn create_automation(&self, id: &str, params: Value) -> Result<Value> {
         self.t
@@ -5376,7 +5376,7 @@ impl<'a> Push<'a> {
     /// `params` is a JSON object (use `serde_json::json!`):
     /// - `name` (string, required): نام.
     /// - `url` (string, required): نشانی فید (۸ تا ۵۰۰ نویسه).
-    /// - `intervalMinutes` (integer): بازهٔ بررسی (۱۵ تا ۱۴۴۰، پیش‌فرض ۶۰).
+    /// - `intervalMinutes` (integer): بازه بررسی (۱۵ تا ۱۴۴۰، پیش‌فرض ۶۰).
     /// - `maxPerRun` (integer): سقف مطلب در هر بررسی (۱ تا ۵، پیش‌فرض ۳).
     /// - `target` (object): مخاطب پوش؛ پیش‌فرض `{ all: true }`.
     pub async fn create_feed(&self, id: &str, params: Value) -> Result<Value> {
@@ -5402,7 +5402,7 @@ impl<'a> Push<'a> {
     /// تنظیمات یا وضعیت فید را تغییر می‌دهد.
     ///
     /// `params` is a JSON object (use `serde_json::json!`):
-    /// - `intervalMinutes` (integer): بازهٔ بررسی.
+    /// - `intervalMinutes` (integer): بازه بررسی.
     /// - `status` (string): `active` یا `paused`.
     pub async fn update_feed(&self, id: &str, fid: &str, params: Value) -> Result<Value> {
         self.t
@@ -5879,7 +5879,7 @@ impl<'a> VoipRouting<'a> {
     /// داخلی جدید.
     ///
     /// `params` is a JSON object (use `serde_json::json!`):
-    /// - `number` (string, required): شمارهٔ داخلی (۲ تا ۸ رقم).
+    /// - `number` (string, required): شماره داخلی (۲ تا ۸ رقم).
     /// - `name` (string, required): نام (≤۸۰).
     /// - `sipAccountId` (string): سافت‌فونی که زنگ می‌خورد.
     /// - `forwardTo` (string[]): شماره‌هایی که هم‌زمان زنگ می‌خورند (حداکثر ۵).
@@ -5907,7 +5907,7 @@ impl<'a> VoipRouting<'a> {
     /// داخلی را بازنویسی می‌کند.
     ///
     /// `params` is a JSON object (use `serde_json::json!`):
-    /// - `number` (string, required): شمارهٔ داخلی (۲ تا ۸ رقم).
+    /// - `number` (string, required): شماره داخلی (۲ تا ۸ رقم).
     /// - `name` (string, required): نام (≤۸۰).
     /// - `sipAccountId` (string): سافت‌فونی که زنگ می‌خورد.
     /// - `forwardTo` (string[]): شماره‌هایی که هم‌زمان زنگ می‌خورند (حداکثر ۵).
@@ -6010,7 +6010,7 @@ impl<'a> VoipSip<'a> {
     ///
     /// `PATCH /voip/sip-accounts/{id}` · scope `sms.send`
     ///
-    /// شمارهٔ داخلی حساب را عوض یا پاک (`null`) می‌کند.
+    /// شماره داخلی حساب را عوض یا پاک (`null`) می‌کند.
     ///
     /// `params` is a JSON object (use `serde_json::json!`):
     /// - `extension` (string, required): داخلی جدید یا `null`.
@@ -6055,7 +6055,7 @@ impl<'a> VoipSip<'a> {
     ///
     /// `POST /voip/sip-accounts/{id}/credentials` · scope `sms.send`
     ///
-    /// اعتبارنامهٔ ورود حساب را نشان می‌دهد.
+    /// اعتبارنامه ورود حساب را نشان می‌دهد.
     pub async fn credentials(&self, id: &str) -> Result<Value> {
         self.t
             .call(
@@ -6248,7 +6248,7 @@ impl<'a> VoipLive<'a> {
     /// یک سرپرست را به تماس وصل می‌کند.
     ///
     /// `params` is a JSON object (use `serde_json::json!`):
-    /// - `supervisor` (string, required): شمارهٔ سرپرست.
+    /// - `supervisor` (string, required): شماره سرپرست.
     /// - `mode` (string): `listen` (پیش‌فرض)، `whisper` یا `barge`.
     pub async fn spy(&self, id: &str, params: Value) -> Result<Value> {
         self.t
@@ -6296,7 +6296,7 @@ impl<'a> VoipLive<'a> {
     /// `params` is a JSON object (use `serde_json::json!`):
     /// - `name` (string, required): نام.
     /// - `participants` (string[]): شماره‌ها (حداکثر ۲۰).
-    /// - `callerId` (string): شمارهٔ نمایشی.
+    /// - `callerId` (string): شماره نمایشی.
     pub async fn create_conference(&self, params: Value) -> Result<Value> {
         self.t
             .call(
@@ -6321,7 +6321,7 @@ impl<'a> VoipLive<'a> {
     ///
     /// `params` is a JSON object (use `serde_json::json!`):
     /// - `number` (string, required): شماره.
-    /// - `callerId` (string): شمارهٔ نمایشی.
+    /// - `callerId` (string): شماره نمایشی.
     pub async fn add_participant(&self, id: &str, params: Value) -> Result<Value> {
         self.t
             .call(
@@ -6403,12 +6403,12 @@ impl<'a> VoipCampaign<'a> {
     /// - `script` (object, required): متن گفتار یا فایل صوتی؛ برای نظرسنجی گزینه‌ها (`options`: کلید ← برچسب).
     /// - `numbers` (string[]): شماره‌ها.
     /// - `contactGroupId` (string): گروه دفترچه. یکی از `numbers` یا `contactGroupId` الزامی است.
-    /// - `callerId` (string): شمارهٔ نمایشی.
-    /// - `window` (object): بازهٔ مجاز تماس (ساعت روز).
+    /// - `callerId` (string): شماره نمایشی.
+    /// - `window` (object): بازه مجاز تماس (ساعت روز).
     /// - `concurrency` (integer): تماس هم‌زمان (پیش‌فرض ۳).
     /// - `cps` (integer): تماس در ثانیه (پیش‌فرض ۱).
     /// - `maxAttempts` (integer): تعداد تلاش (پیش‌فرض ۲).
-    /// - `retryDelayMin` (integer): فاصلهٔ تلاش دوباره (دقیقه، پیش‌فرض ۳۰).
+    /// - `retryDelayMin` (integer): فاصله تلاش دوباره (دقیقه، پیش‌فرض ۳۰).
     pub async fn create(&self, params: Value) -> Result<Value> {
         self.t
             .call(
@@ -6475,7 +6475,7 @@ impl<'a> VoipCampaign<'a> {
     ///
     /// `GET /voip/campaigns/{id}/results` · scope `sms.read`
     ///
-    /// خلاصهٔ نتایج و توزیع پاسخ‌های نظرسنجی.
+    /// خلاصه نتایج و توزیع پاسخ‌های نظرسنجی.
     pub async fn results(&self, id: &str) -> Result<Value> {
         self.t
             .call(
@@ -6538,7 +6538,7 @@ impl<'a> VoipCampaign<'a> {
     ///
     /// `POST /voip/campaigns/{id}/cancel` · scope `sms.send`
     ///
-    /// کمپین را پایان می‌دهد و هزینهٔ باقی‌مانده را برمی‌گرداند.
+    /// کمپین را پایان می‌دهد و هزینه باقی‌مانده را برمی‌گرداند.
     pub async fn cancel(&self, id: &str) -> Result<Value> {
         self.t
             .call(
@@ -6562,7 +6562,7 @@ impl<'a> VoipCampaign<'a> {
     /// به مخاطب زنگ می‌زند تا کدی را تایپ یا گزینه‌ای را انتخاب کند.
     ///
     /// `params` is a JSON object (use `serde_json::json!`):
-    /// - `to` (string, required): شمارهٔ مخاطب.
+    /// - `to` (string, required): شماره مخاطب.
     /// - `mode` (string, required): `code` (کاربر کد را تایپ کند) یا `choice` (انتخاب با کلید).
     /// - `prompt` (object, required): پیام ابتدایی: متن گفتار یا فایل صوتی.
     /// - `code` (string): حالت `code`: ارقام (۳ تا ۸) که کاربر باید وارد کند.
@@ -6605,7 +6605,7 @@ impl<'a> VoipCampaign<'a> {
             .into_value()
     }
 
-    /// نتیجهٔ تأیید تلفنی
+    /// نتیجه تأیید تلفنی
     ///
     /// `GET /voice-confirm/{id}` · scope `sms.read`
     ///
@@ -6630,7 +6630,7 @@ impl<'a> VoipCampaign<'a> {
     ///
     /// `GET /voip/otp-voices` · scope `sms.read`
     ///
-    /// فهرست صداهای آمادهٔ OTP صوتی.
+    /// فهرست صداهای آماده OTP صوتی.
     pub async fn otp_voices(&self) -> Result<Value> {
         self.t
             .call(
@@ -6780,7 +6780,7 @@ impl<'a> VoipReports<'a> {
         Self { t }
     }
 
-    /// خلاصهٔ تماس‌ها
+    /// خلاصه تماس‌ها
     ///
     /// `GET /voip/reports/summary` · scope `sms.read`
     ///
@@ -6942,11 +6942,11 @@ impl<'a> VoipReports<'a> {
             .into_value()
     }
 
-    /// تعرفهٔ VoIP حساب من
+    /// تعرفه VoIP حساب من
     ///
     /// `GET /voip/pricing` · scope `sms.read`
     ///
-    /// طرح، قیمت ماهانهٔ سرور و وضعیت پرداخت VoIP شما.
+    /// طرح، قیمت ماهانه سرور و وضعیت پرداخت VoIP شما.
     pub async fn pricing_mine(&self) -> Result<Value> {
         self.t
             .call(
@@ -6978,7 +6978,7 @@ impl<'a> VoipFlow<'a> {
     ///
     /// `GET /voip/flows` · scope `sms.read`
     ///
-    /// بوم ذخیره‌شدهٔ هر شماره و وضعیت انتشارش.
+    /// بوم ذخیره‌شده هر شماره و وضعیت انتشارش.
     pub async fn list(&self) -> Result<Value> {
         self.t
             .call(
@@ -7016,7 +7016,7 @@ impl<'a> VoipFlow<'a> {
             .into_value()
     }
 
-    /// ذخیرهٔ پیش‌نویس بوم
+    /// ذخیره پیش‌نویس بوم
     ///
     /// `PUT /voip/flows/{numberId}` · scope `sms.send`
     ///
@@ -7046,7 +7046,7 @@ impl<'a> VoipFlow<'a> {
     ///
     /// `DELETE /voip/flows/{numberId}` · scope `sms.send`
     ///
-    /// بوم و نسخهٔ منتشرشده را حذف می‌کند.
+    /// بوم و نسخه منتشرشده را حذف می‌کند.
     pub async fn delete(&self, number_id: &str) -> Result<Value> {
         self.t
             .call(
@@ -7067,7 +7067,7 @@ impl<'a> VoipFlow<'a> {
     ///
     /// `POST /voip/flows/{numberId}/publish` · scope `sms.send`
     ///
-    /// نمودار را به مسیر زندهٔ شماره کامپایل می‌کند.
+    /// نمودار را به مسیر زنده شماره کامپایل می‌کند.
     ///
     /// `params` is a JSON object (use `serde_json::json!`):
     /// - `recordConsent` (boolean): تأیید اعلام ضبط.
@@ -7139,7 +7139,7 @@ impl<'a> VoipFlow<'a> {
     /// - `graph` (object): نمودار آزمایشی؛ بدون آن، پیش‌نویس ذخیره‌شده.
     /// - `at` (string (ISO 8601)): زمان فرضی.
     /// - `keys` (string[]): کلیدهای فشرده‌شده به ترتیب.
-    /// - `unanswered` (string[]): شناسهٔ گره‌های بی‌پاسخ.
+    /// - `unanswered` (string[]): شناسه گره‌های بی‌پاسخ.
     pub async fn simulate(&self, number_id: &str, params: Value) -> Result<Value> {
         self.t
             .call(
@@ -7457,11 +7457,11 @@ impl<'a> VoipWorkspaces<'a> {
             .into_value()
     }
 
-    /// ساخت پروژهٔ VoIP
+    /// ساخت پروژه VoIP
     ///
     /// `POST /voip/workspaces` · scope `sms.send`
     ///
-    /// پروژهٔ تازه با یکی از چهار حالت می‌سازد.
+    /// پروژه تازه با یکی از چهار حالت می‌سازد.
     ///
     /// `params` is a JSON object (use `serde_json::json!`):
     /// - `name` (string, required): نام پروژه (حداکثر ۸۰ نویسه).
@@ -7482,7 +7482,7 @@ impl<'a> VoipWorkspaces<'a> {
             .into_value()
     }
 
-    /// جزئیات پروژهٔ VoIP
+    /// جزئیات پروژه VoIP
     ///
     /// `GET /voip/workspaces/{id}` · scope `sms.read`
     ///
@@ -7503,7 +7503,7 @@ impl<'a> VoipWorkspaces<'a> {
             .into_value()
     }
 
-    /// تغییر نام پروژهٔ VoIP
+    /// تغییر نام پروژه VoIP
     ///
     /// `PATCH /voip/workspaces/{id}` · scope `sms.send`
     ///
@@ -7527,7 +7527,7 @@ impl<'a> VoipWorkspaces<'a> {
             .into_value()
     }
 
-    /// حذف پروژهٔ VoIP
+    /// حذف پروژه VoIP
     ///
     /// `DELETE /voip/workspaces/{id}` · scope `sms.send`
     ///
@@ -7590,14 +7590,14 @@ impl<'a> VoipWorkspaces<'a> {
             .into_value()
     }
 
-    /// ذخیرهٔ تنظیم سرور
+    /// ذخیره تنظیم سرور
     ///
     /// `PUT /voip/workspaces/{id}/server` · scope `sms.send`
     ///
     /// دامنه، آدرس و پورت‌های SIP، آدرس‌های پشتیبان و سقف کانال سانترال را ذخیره می‌کند.
     ///
     /// `params` is a JSON object (use `serde_json::json!`):
-    /// - `sipDomain` (string): دامنهٔ SIP.
+    /// - `sipDomain` (string): دامنه SIP.
     /// - `sipHost` (string): آدرس اصلی سرور.
     /// - `sipBackupHosts` (string[]): آدرس‌های پشتیبان.
     /// - `sipUdpPort` (integer): پورت UDP.
@@ -7621,14 +7621,14 @@ impl<'a> VoipWorkspaces<'a> {
             .into_value()
     }
 
-    /// اتصال شمارهٔ خریداری‌شده
+    /// اتصال شماره خریداری‌شده
     ///
     /// `POST /voip/workspaces/{id}/numbers` · scope `sms.send`
     ///
-    /// شمارهٔ خریداری‌شده را به پروژه وصل می‌کند.
+    /// شماره خریداری‌شده را به پروژه وصل می‌کند.
     ///
     /// `params` is a JSON object (use `serde_json::json!`):
-    /// - `numberId` (string, required): شناسهٔ شمارهٔ خریداری‌شده.
+    /// - `numberId` (string, required): شناسه شماره خریداری‌شده.
     pub async fn attach_number(&self, id: &str, params: Value) -> Result<Value> {
         self.t
             .call(
@@ -7724,14 +7724,14 @@ impl<'a> VoipWorkspaces<'a> {
             .into_value()
     }
 
-    /// ساخت ترانک روی شمارهٔ ما
+    /// ساخت ترانک روی شماره ما
     ///
     /// `POST /voip/workspaces/{id}/trunks/platform` · scope `sms.send`
     ///
-    /// برای شمارهٔ خریداری‌شده، ترانک پلتفرم می‌سازد تا سانترال شما با آن تماس بگیرد.
+    /// برای شماره خریداری‌شده، ترانک پلتفرم می‌سازد تا سانترال شما با آن تماس بگیرد.
     ///
     /// `params` is a JSON object (use `serde_json::json!`):
-    /// - `numberId` (string, required): شناسهٔ شماره.
+    /// - `numberId` (string, required): شناسه شماره.
     /// - `name` (string): نام ترانک.
     /// - `allowedIps` (string[]): IP یا CIDR مجاز (تا ۱۰).
     /// - `transport` (string): `udp`، `tcp` یا `tls`.

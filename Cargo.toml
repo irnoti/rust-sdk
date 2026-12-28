@@ -1,6 +1,6 @@
 [package]
 name = "irnoti"
-version = "1.0.0"
+version = "1.2.0"
 edition = "2021"
 description = "Official Rust SDK for the irnoti platform API (all services): SMS, OTP, email, push, voice/VoIP, AI, phonebook and more."
 license = "MIT"
