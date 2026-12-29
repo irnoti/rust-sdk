@@ -1,6 +1,6 @@
 mod common;
 
-use common::{reply_json, Reply, Server};
+use common::{reply_json, reply_limited, Reply, Server};
 use irnoti::{json, ApiError, Client, Error, FileUpload};
 
 async fn client(srv: &Server) -> Client {
@@ -174,12 +174,14 @@ async fn non_json_answers_come_back_as_text_or_bytes() {
                 status: 200,
                 content_type: "text/csv",
                 body: b"a,b\n1,2".to_vec(),
+                retry_after: None,
             }
         } else {
             Reply {
                 status: 200,
                 content_type: "audio/mpeg",
                 body: vec![1, 2, 3],
+                retry_after: None,
             }
         }
     })
@@ -265,4 +267,37 @@ fn webhook_verification() {
         "message.delivered"
     );
     assert!(irnoti::parse_webhook(body, "garbage", "whsec_test", 300).is_err());
+}
+
+#[tokio::test]
+async fn a_short_429_is_waited_out_even_without_a_key() {
+    let srv = Server::start(|n| {
+        if n == 1 {
+            reply_limited(0)
+        } else {
+            reply_json(200, r#"{"batchId":"9"}"#)
+        }
+    })
+    .await;
+    let c = client(&srv).await;
+    assert_eq!(
+        c.sms()
+            .send(json!({ "to": "0912", "text": "x" }))
+            .await
+            .unwrap()["batchId"],
+        "9"
+    );
+    assert_eq!(srv.requests().len(), 2);
+}
+
+#[tokio::test]
+async fn a_429_asking_for_a_long_wait_is_returned_at_once() {
+    let srv = Server::start(|_| reply_limited(3600)).await;
+    let c = client(&srv).await;
+    assert!(c
+        .sms()
+        .send(json!({ "to": "0912", "text": "x", "idempotencyKey": "k1" }))
+        .await
+        .is_err());
+    assert_eq!(srv.requests().len(), 1);
 }
